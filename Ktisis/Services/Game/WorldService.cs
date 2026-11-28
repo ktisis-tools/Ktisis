@@ -81,8 +81,8 @@ public class WorldService : IDisposable {
 
 	private unsafe void Clean() {
 		if (!this._init) return;
-		foreach (var o in this.Objects) 
-			if(o.ObjectType == ObjectType.BgObject)
+		foreach (var o in this.RecurseWorld()) 
+			if(o.ObjectType == ObjectType.BgObject && this.Objects.Contains(o))
 				((BgObject*)o.Address)->UpdateMaterials();
 		
 		this.Objects.Clear();
