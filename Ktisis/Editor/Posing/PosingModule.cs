@@ -9,6 +9,7 @@ using Dalamud.Utility.Signatures;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.Havok.Animation.Rig;
 using FFXIVClientStructs.Havok.Common.Base.Math.QsTransform;
+using FFXIVClientStructs.Havok.Common.Base.Math.Vector;
 
 using Ktisis.Data.Json;
 using Ktisis.Editor.Context;
@@ -112,10 +113,10 @@ public sealed class PosingModule : HookModule {
 	
 	[Signature("4C 8B DC 56 41 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 4C 8B B1", DetourName = nameof(RecalculateIrisDetour))]
 	private Hook<RecalculateIrisDelegate> _recalculateIrisHook = null!;
-	private unsafe delegate nint RecalculateIrisDelegate(PartialSkeleton* a1, nint a2, short a3);
+	private unsafe delegate nint RecalculateIrisDelegate(PartialSkeleton* a1, hkVector4f* a2, short a3);
 
-	private unsafe nint RecalculateIrisDetour(PartialSkeleton* a1, nint a2, short a3) {
-		if (a3 == 0x33 || a3 == 0x34) {
+	private unsafe nint RecalculateIrisDetour(PartialSkeleton* a1, hkVector4f* a2, short a3) {
+		if (a1 != null) {
 			a1->GetHavokPose(0)->BoneFlags.Data[a3] = (uint)(a1->GetHavokPose(0)->BoneFlags.Data[a3] | 1);
 		}
 		return this._recalculateIrisHook.Original.Invoke(a1, a2, a3);
