@@ -64,7 +64,8 @@ public class GPoseService : IDisposable {
 		if (this._isActive != state) {
 			this._isActive = state;
 			Ktisis.Log.Info($"GPose state changed: {state}");
-			this._gposeEvent.Invoke(this, state);
+			lock(this._gposeEvent)
+				this._gposeEvent.Invoke(this, state);  // will this actually solve the problem or just mask it? hypothetically not all our modules that try to listen for this will be loaded, and create a race condition, this doesnt solve that but should produce the same behavior as before, just without throwing errors.
 		}
 
 		if (state) this._updateEvent.Invoke();
