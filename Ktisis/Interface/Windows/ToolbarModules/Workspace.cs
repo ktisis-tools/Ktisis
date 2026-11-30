@@ -27,18 +27,26 @@ public class Workspace : WorkspaceWindow  {
 		var style = ImGui.GetStyle();
 		
 		// Context buttons
-		
+		float treeHeight = 0;
 		this._cameras.Draw();
-		if(this._editorContext.Config.Editor is { UseToolbar: true, ToolbarResizable: false })
+		if (this._editorContext.Config.Editor is { UseToolbar: true, ToolbarResizable: false }) {
+			
+			var botHeight = (UiBuilder.DefaultFontSizePx + (style.ItemSpacing.Y + style.ItemInnerSpacing.Y) * 2) * ImGuiHelpers.GlobalScale;
+			treeHeight = ((ImGui.GetTextLineHeightWithSpacing() + 5) * (Math.Max(10, this._editorContext.Scene.Children.Count()) + 5)) - botHeight; 
+			var viewportSize = ImGui.GetIO().DisplaySize;
+			var calculatedEnd = ImGui.GetCursorScreenPos().Y + treeHeight + botHeight + ImGui.GetStyle().WindowPadding.Y;
+
+			if (calculatedEnd > viewportSize.Y) {
+				treeHeight = Math.Clamp(treeHeight - (calculatedEnd - viewportSize.Y), ImGui.GetTextLineHeightWithSpacing() * 5, float.MaxValue); //reduce to stay on screen.
+			}
+
 			this._workspace.DrawCompact();
+		} else {
+			var botHeight = (UiBuilder.DefaultFontSizePx + (style.ItemSpacing.Y + style.ItemInnerSpacing.Y) * 2) * ImGuiHelpers.GlobalScale;
+			if (this._editorContext.ShowWorldObjects)
+				botHeight *= 2; // draw another row at the bottom if we're showing the overlay range+filters buttons
 
-		var botHeight = (UiBuilder.DefaultFontSizePx + (style.ItemSpacing.Y + style.ItemInnerSpacing.Y) * 2) * ImGuiHelpers.GlobalScale;
-		var treeHeight = ((ImGui.GetTextLineHeightWithSpacing() + 5) * (Math.Max(10, this._editorContext.Scene.Children.Count()) + 5)) - botHeight; //TODO: would prefer sizing based upon expanded nodes but this will do for now
-		var viewportSize = ImGui.GetIO().DisplaySize;
-		var calculatedEnd = ImGui.GetCursorScreenPos().Y + treeHeight + botHeight + ImGui.GetStyle().WindowPadding.Y;
-
-		if (calculatedEnd > viewportSize.Y) {
-			treeHeight = Math.Clamp(treeHeight - (calculatedEnd - viewportSize.Y), ImGui.GetTextLineHeightWithSpacing() * 5, float.MaxValue); //reduce to stay on screen.
+			treeHeight = Math.Max(ImGui.GetContentRegionAvail().Y, ImGui.GetTextLineHeightWithSpacing()*10) - botHeight;
 		}
 
 		this._sceneTree.Draw(treeHeight);
