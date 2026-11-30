@@ -1470,6 +1470,18 @@
 		"SkelomaeCreaturesCentaurBodyBackLegs": "Back Legs",
 		"SkelomaeCreaturesCentaurTail": "Tail",
       
+		"SkirtFront": "Skirt Front",
+		"SkirtBack": "Skirt Back",
+		"SkirtSide": "Skirt Sides",
+
+		"SkirtFrontL": "Skirt Front Left",
+		"SkirtBackL": "Skirt Back Left",
+		"SkirtSideL": "Skirt Sides Left",
+		"SkirtFrontR": "Skirt Front Right",
+		"SkirtBackR": "Skirt Back Right",
+		"SkirtSideR": "Skirt Sides Right",
+		
+		
 		"CustomArms": "Custom Skeleton Arms",
 		"CustomAbdomen": "Custom Skeleton Abdomen",
 		"CustomLegs": "Custom Skeleton Legs"

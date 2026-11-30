@@ -642,26 +642,81 @@
 		</Bones>
 		<Preset Name="Clothing"/>
 		<Category Id="Cloth">
-			<Bones>
-				j_sk_b_b_l
-				j_sk_b_b_r
-				j_sk_f_b_l
-				j_sk_f_b_r
-				j_sk_s_b_l
-				j_sk_s_b_r
-				j_sk_b_a_l
-				j_sk_b_a_r
-				j_sk_f_a_l
-				j_sk_f_a_r
-				j_sk_s_a_l
-				j_sk_s_a_r
-				j_sk_b_c_l
-				j_sk_b_c_r
-				j_sk_f_c_l
-				j_sk_f_c_r
-				j_sk_s_c_l
-				j_sk_s_c_r
-			</Bones>
+            <Category Id="SkirtFront">
+                <Category Id="SkirtFrontL" IsMask="true">
+                    <Bones>
+                        j_sk_f_a_l
+                        j_sk_f_b_l
+                        j_sk_f_c_l
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_f_a_l</StartBone>
+                        <EndBone>j_sk_f_c_l</EndBone>
+                    </CcdIK>
+                </Category>
+                <Category Id="SkirtFrontR" IsMask="true">
+                    <Bones>
+                        j_sk_f_a_r
+                        j_sk_f_b_r
+                        j_sk_f_c_r
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_f_a_r</StartBone>
+                        <EndBone>j_sk_f_c_r</EndBone>
+                    </CcdIK>
+                </Category>
+                <Preset Name="Skirt Front"/>
+            </Category>
+            <Category Id="SkirtBack">
+                <Category Id="SkirtBackL" IsMask="true">
+                    <Bones>
+                        j_sk_b_a_l
+                        j_sk_b_b_l
+                        j_sk_b_c_l
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_b_a_l</StartBone>
+                        <EndBone>j_sk_b_c_l</EndBone>
+                    </CcdIK>
+                </Category>
+                <Category Id="SkirtBackR" IsMask="true">
+                    <Bones>
+                        j_sk_b_a_r
+                        j_sk_b_b_r
+                        j_sk_b_c_r
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_b_a_r</StartBone>
+                        <EndBone>j_sk_b_c_r</EndBone>
+                    </CcdIK>
+                </Category>
+                <Preset Name="Skirt Back"/>
+            </Category>
+            <Category Id="SkirtSide">
+                <Category Id="SkirtSideL" IsMask="true">
+                    <Bones>
+                        j_sk_s_a_l
+                        j_sk_s_b_l
+                        j_sk_s_c_l
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_s_a_l</StartBone>
+                        <EndBone>j_sk_s_c_l</EndBone>
+                    </CcdIK>
+                </Category>
+                <Category Id="SkirtSideR" IsMask="true">
+                    <Bones>
+                        j_sk_s_a_r
+                        j_sk_s_b_r
+                        j_sk_s_c_r
+                    </Bones>
+                    <CcdIK>
+                        <StartBone>j_sk_s_a_r</StartBone>
+                        <EndBone>j_sk_s_c_r</EndBone>
+                    </CcdIK>
+                </Category>
+                <Preset Name="Skirt Side"/>
+            </Category>
 			<Preset Name="Clothing"/>
 		</Category>
 		<Category Id="Earring">

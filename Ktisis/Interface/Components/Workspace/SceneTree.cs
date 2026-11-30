@@ -105,6 +105,12 @@ public class SceneTree {
 
 	private void DrawNode(SceneEntity node, out bool shiftClicked) {
 		shiftClicked = false;
+		if (node is BoneNodeGroup { Category.IsMask: true } b) {
+			ImGui.TreePop();
+			this.IterateTree(b.Children);
+			ImGui.TreePush(nint.Zero);
+			return;
+		}
 		var pos = ImGui.GetCursorPos();
 		var isRender = pos.Y > this.MinY && pos.Y < this.MaxY;
 
@@ -116,7 +122,7 @@ public class SceneTree {
 		var isHover = ImGui.IsWindowHovered();
 		var size = ImGui.GetItemRectSize();
 		
-		// NOTE: This blocks ImGUi.IsWindowHovered for some stupid reason
+		// NOTE: This blocks ImGui.IsWindowHovered for some stupid reason
 		this._dragDrop.Handle(node);
 
 		var imKey = ImGui.GetID(id);

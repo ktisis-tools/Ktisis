@@ -35,7 +35,8 @@ public static class CategoryReader {
 		var name = reader.GetAttribute("Id") ?? "Unknown";
 		var category = new BoneCategory(name) {
 			IsNsfw = reader.GetAttribute("IsNsfw") == "true",
-			IsDefault = reader.GetAttribute("IsDefault") == "true"
+			IsDefault = reader.GetAttribute("IsDefault") == "true",
+			IsMask = reader.GetAttribute("IsMask") == "true"
 		};
 		
 		categories.AddCategory(category);

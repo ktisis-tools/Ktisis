@@ -104,6 +104,10 @@ public sealed class PoseBuilder : EntityBuilder<EntityPose, IPoseBuilder>, IPose
 				if (category.IsNsfw && !this.Config.Categories.ShowNsfwBones)
 					continue;
 
+				if (category.IsMask){
+					if(this.CategoryMap.All(k => k.Key.Name != category.ParentCategory))
+						this.CategoryMap.TryAdd(categories.GetByName(category.ParentCategory!)!, new List<PartialBoneInfo>());
+				}
 				if (this.CategoryMap.TryGetValue(category, out var boneList))
 					boneList.Add(bone);
 				else
