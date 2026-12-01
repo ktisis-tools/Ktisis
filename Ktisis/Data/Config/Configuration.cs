@@ -12,7 +12,7 @@ namespace Ktisis.Data.Config;
 
 [Serializable]
 public class Configuration : IPluginConfiguration {
-	public const int CurrentVersion = 12;
+	public const int CurrentVersion = 13;
 	public int Version { get; set; } = CurrentVersion;
 
 	public CategoryConfig Categories = new();
@@ -30,7 +30,8 @@ public class Configuration : IPluginConfiguration {
 	public EntityDisplay GetEntityDisplay(SceneEntity entity) {
 		var display = this.Editor.GetDisplayForType(entity.Type);
 		return entity switch {
-			BoneNodeGroup { Category: { } category } => display with { Color = category.GroupColor },
+			BoneNodeGroup { Category: { IsMask: false } category } => display with { Color = category.GroupColor },
+			BoneNode { Parent: BoneNodeGroup { Category: {IsMask: true, ParentCategory: not null} category }} => display with { Color = this.Categories.GetByName(category.ParentCategory)!.LinkedColors ? this.Categories.GetByName(category.ParentCategory)!.GroupColor : this.Categories.GetByName(category.ParentCategory)!.BoneColor },
 			BoneNode { Parent: BoneNodeGroup { Category: { } category } } => display with { Color = category.LinkedColors ? category.GroupColor : category.BoneColor },
 			_ => display
 		};

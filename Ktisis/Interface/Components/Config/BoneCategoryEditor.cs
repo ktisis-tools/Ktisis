@@ -45,7 +45,7 @@ public class BoneCategoryEditor {
 		for (var i = -1; i < this.Config.CategoryList.Count; i++) {
 			var parent = i >= 0 ? this.Config.CategoryList[i].Name : null;
 			var categories = this.Config.CategoryList
-				.Where(cat => cat.ParentCategory == parent)
+				.Where(cat => cat.ParentCategory == parent && !cat.IsMask)
 				.ToList();
 			if (categories.Count > 0)
 				this.CategoryMap.Add(parent ?? string.Empty, categories);

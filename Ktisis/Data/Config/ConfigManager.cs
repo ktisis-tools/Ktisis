@@ -55,8 +55,8 @@ public class ConfigManager : IDisposable {
 					cfg.Version = 10;
 					this.MigrateSchema(cfg);
 				}
-				if (cfg is { Version: < 11 }) {
-					cfg.Version = 11;
+				if (cfg is { Version: < 13 }) {
+					cfg.Version = 13;
 					this.GenerateDefaultPresets(cfg);
 					this.MigrateSchema(cfg);
 				}

@@ -750,6 +750,7 @@
 		"categories": {
 			"title": "Personalize",
 			"allow_nsfw": "Display NSFW bones",
+			"show_physics": "Display Physics related bones",
 			"hint_nsfw": "Requires IVCS, YAS, or any custom skeleton",
 			"show_all_viera_ears": "Show unused ear bones",
 			"hint_viera_ears": "Show bones for all viera ears, including those for other ear options.",
@@ -1470,6 +1471,18 @@
 		"SkelomaeCreaturesCentaurBodyBackLegs": "Back Legs",
 		"SkelomaeCreaturesCentaurTail": "Tail",
       
+		"SkirtFront": "Skirt Front",
+		"SkirtBack": "Skirt Back",
+		"SkirtSide": "Skirt Sides",
+
+		"SkirtFrontL": "Skirt Front Left",
+		"SkirtBackL": "Skirt Back Left",
+		"SkirtSideL": "Skirt Sides Left",
+		"SkirtFrontR": "Skirt Front Right",
+		"SkirtBackR": "Skirt Back Right",
+		"SkirtSideR": "Skirt Sides Right",
+		
+		
 		"CustomArms": "Custom Skeleton Arms",
 		"CustomAbdomen": "Custom Skeleton Abdomen",
 		"CustomLegs": "Custom Skeleton Legs"
