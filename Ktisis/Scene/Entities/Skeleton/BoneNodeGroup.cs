@@ -17,10 +17,11 @@ public class BoneNodeGroup : SkeletonGroup, IAttachTarget {
 		this.Pose = pose;
 	}
 
-	public bool IsStale() => !this.IsValid || this.GetChildren().Count == 0 || this.IsDisabledNsfw();
+	public bool IsStale() => !this.IsValid || this.GetChildren().Count == 0 || this.IsDisabledNsfw() || IsDisabledPhysics();
 
 	private bool IsDisabledNsfw() => this.Category is { IsNsfw: true } && !this.Scene.Context.Config.Categories.ShowNsfwBones;
 	
+	private bool IsDisabledPhysics() => this.Category is { IsPhysics: true } && !this.Scene.Context.Config.Categories.ShowPhysicsBones;
 	// Attach
 	
 	public bool TryAcceptAttach(IAttachable child) {

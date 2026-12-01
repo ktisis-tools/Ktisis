@@ -105,9 +105,9 @@ public class SceneTree {
 
 	private void DrawNode(SceneEntity node, out bool shiftClicked) {
 		shiftClicked = false;
-		if (node is BoneNodeGroup { Category.IsMask: true } b) {
+		if (node is BoneNodeGroup { Category.IsMask: true } m) {
 			ImGui.TreePop();
-			this.IterateTree(b.Children);
+			this.IterateTree(m.Children);
 			ImGui.TreePush(nint.Zero);
 			return;
 		}

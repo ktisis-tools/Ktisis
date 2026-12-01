@@ -103,6 +103,8 @@ public sealed class PoseBuilder : EntityBuilder<EntityPose, IPoseBuilder>, IPose
 				
 				if (category.IsNsfw && !this.Config.Categories.ShowNsfwBones)
 					continue;
+				if (category.IsPhysics && !this.Config.Categories.ShowPhysicsBones)
+					continue;
 
 				if (category.IsMask){
 					if(this.CategoryMap.All(k => k.Key.Name != category.ParentCategory))

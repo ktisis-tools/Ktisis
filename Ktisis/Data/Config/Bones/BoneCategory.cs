@@ -12,6 +12,7 @@ public class BoneCategory(string name) {
 	public bool IsNsfw;
 	public bool IsDefault;
 	public bool IsMask;
+	public bool IsPhysics;
 	
 	public string? ParentCategory;
 	public int? SortPriority;

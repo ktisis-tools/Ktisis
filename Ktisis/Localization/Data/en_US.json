@@ -750,6 +750,7 @@
 		"categories": {
 			"title": "Personalize",
 			"allow_nsfw": "Display NSFW bones",
+			"show_physics": "Display Physics related bones",
 			"hint_nsfw": "Requires IVCS, YAS, or any custom skeleton",
 			"show_all_viera_ears": "Show unused ear bones",
 			"hint_viera_ears": "Show bones for all viera ears, including those for other ear options.",
