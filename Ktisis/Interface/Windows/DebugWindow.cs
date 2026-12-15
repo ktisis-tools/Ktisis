@@ -22,7 +22,6 @@ using Ktisis.Interface.Types;
 using Ktisis.Localization;
 using Ktisis.Interface.Overlay;
 using Ktisis.Scene.Entities.Skeleton;
-using Ktisis.Scene.Entities.World;
 
 namespace Ktisis.Interface.Windows;
 
@@ -296,12 +295,7 @@ public class DebugWindow : KtisisWindow {
 	private void DrawDiagnosticsTab() {
 		// existing debug text from overlay
 		var overlay = this._gui.Get<OverlayWindow>();
-		overlay?.DrawDebug(null);
-		if (this._ctx.Selection.GetFirstSelected() is WorldEntity entity && entity.Address != nint.Zero) {
-			if (ImGui.Button($"Get address for selected object")) {
-				ImGui.SetClipboardText($"{entity.Address:X8}");
-			}
-		}
+		overlay.DrawDebug(null);
 
 		// todo: scenetree / actors and entities details
 		ImGui.Spacing();
