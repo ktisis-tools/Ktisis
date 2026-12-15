@@ -27,6 +27,7 @@ public enum LightEntityFlags {
 public class LightEntity : WorldEntity, IDeletable, IHideable, IAttachable {
 	public LightEntityFlags Flags { get; set; } = LightEntityFlags.None;
 	public GoboEntry? Gobo { get; set; }
+	public CustomGoboEntry? CustomGobo { get; set; }
 	public WorldObject? WorldLight { get; set; }
 
 	public unsafe bool IsHidden {
@@ -97,6 +98,9 @@ public class LightEntity : WorldEntity, IDeletable, IHideable, IAttachable {
 
 	public unsafe void RemoveGobo() {
 		this.Gobo = null;
+		if (this.CustomGobo != null)
+			this.CustomGobo.TextureEntry.Dispose();
+		this.CustomGobo = null;
 		var sceneLight = this.GetObject();
 		if (sceneLight != null && sceneLight->Texture != null) {
 			sceneLight->Texture->DecRef();

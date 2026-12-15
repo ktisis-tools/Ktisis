@@ -493,6 +493,7 @@
 				"range": "Range",
 				"import": "Import light settings",
 				"export": "Export light settings",
+
 				"spot.angle": "Cone Angle",
 				"spot.falloff": "Falloff Angle",
 				"area.angle": "Light Angle",
@@ -502,6 +503,8 @@
 				"gobos": {
 					"info": "For Spot and Area Lights, a vanilla texture can now be applied.\nThis acts as a gobo, blocking or coloring some of the light source as if projected through the image.",
 					"choose": "Choose a texture for this light to project",
+					"custom": "Use a custom texture",
+					"file": "Select image to use as a light texture",
 					"remove": "\nRight-click to remove",
 					"current": "Current Texture:"
 				}

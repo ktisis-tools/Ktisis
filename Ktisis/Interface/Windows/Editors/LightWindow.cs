@@ -170,9 +170,12 @@ public class LightWindow : EntityEditWindow<LightEntity> {
 				this._goboPopup.Open();
 			if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
 				entity.RemoveGobo();
-
 			ImGui.SameLine(0, ImGui.GetStyle().ItemInnerSpacing.X);
-			ImGui.Text($"{Ktisis.Locale.Translate("object_edit.light.light.gobos.current")} {(entity.Gobo == null ? "N/A" : entity.Gobo.Name)}");
+			if (Buttons.IconButtonTooltip(FontAwesomeIcon.FileImport, Ktisis.Locale.Translate("object_edit.light.light.gobos.custom")))
+				this.Context.Plugin.Gui.FileDialogs.OpenImage(Ktisis.Locale.Translate("object_edit.light.light.gobos.file"), (path) => this.Context.Scene.World.UpdateSceneLightTexture(entity, path));
+			
+			ImGui.SameLine(0, ImGui.GetStyle().ItemInnerSpacing.X);
+			ImGui.Text($"{Ktisis.Locale.Translate("object_edit.light.light.gobos.current")} {(entity.Gobo == null ? (entity.CustomGobo == null ? "N/A" : "Custom Gobo") : entity.Gobo.Name)}");
 		}
 
 		ImGui.Spacing();
