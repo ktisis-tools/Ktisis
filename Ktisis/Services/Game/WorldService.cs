@@ -2,9 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using Dalamud.Plugin.Services;
+
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using FFXIVClientStructs.FFXIV.Client.System.Resource;
+using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 
 using Ktisis.Core.Attributes;
+using Ktisis.Data.Config.Gobos;
+using Ktisis.Scene.Entities.World;
 using Ktisis.Structs.Objects;
 
 using Object = FFXIVClientStructs.FFXIV.Client.Graphics.Scene.Object;
@@ -14,15 +20,18 @@ namespace Ktisis.Services.Game;
 [Singleton]
 public class WorldService : IDisposable {
 	private readonly GPoseService _gpose;
+	private readonly ITextureProvider _tex;
 	private bool _init;
 
 	public readonly List<WorldObject> Objects = [];
 	public readonly List<WorldObject> Lights = [];
 
 	public WorldService(
-		GPoseService gpose
+		GPoseService gpose,
+		ITextureProvider tex
 	) {
 		this._gpose = gpose;
+		this._tex = tex;
 		this._gpose.StateChanged += this.OnGPoseEvent;
 	}
 
@@ -71,6 +80,26 @@ public class WorldService : IDisposable {
 			foreach (var reChild in this.RecurseChildren(child))
 				yield return reChild;
 		}
+	}
+	
+	public unsafe void UpdateSceneLightTexture(LightEntity self, string? path) {
+		if (path == null)
+			return;
+		var f = this._tex.GetFromFile(path);
+		var wrap = f.GetWrapOrDefault();
+		if (wrap == null)
+			return;
+		if(self.Gobo != null)
+			self.RemoveGobo();
+		if (self.CustomGobo != null) {
+			self.GetObject()->RenderLight->Texture = null;
+			self.CustomGobo.TextureEntry.Dispose();
+		}
+		var rent = f.RentAsync().Result;
+		self.CustomGobo = new CustomGoboEntry() { Path = path, TextureEntry = rent };
+		var kernel = this._tex.ConvertToKernelTexture(rent);
+		self.GetObject()->RenderLight->Texture = (void*)kernel;
+
 	}
 
 	private unsafe WorldObject? GetWorld() {
