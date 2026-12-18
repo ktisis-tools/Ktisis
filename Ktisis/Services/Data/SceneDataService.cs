@@ -12,6 +12,7 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 
+using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
@@ -494,18 +495,20 @@ public class SceneDataService {
 			//Env stuff
 			if (loadEnv) {
 				unsafe {
-					var flags = scene.Environment.Override;
+					if (!HousingManager.Instance()->IsInside()) {
+						var flags = scene.Environment.Override;
 
-					var module = this._ctx.Scene.GetModule<EnvModule>();
-					module.Override = (EnvOverride)flags;
+						var module = this._ctx.Scene.GetModule<EnvModule>();
+						module.Override = (EnvOverride)flags;
 
-					if (flags > 0) {
-						Marshal.StructureToPtr<EnvState>(scene.Environment.State, (IntPtr)EnvManagerEx.Instance()+0x058, false);
-					}
-					if (module.Override.HasFlag(EnvOverride.TimeWeather)) {
-						module.Day = scene.Environment.Day;
-						module.Time =  scene.Environment.Time;
-						module.Weather = scene.Environment.Weather;
+						if (flags > 0) {
+							Marshal.StructureToPtr<EnvState>(scene.Environment.State, (IntPtr)EnvManagerEx.Instance()+0x058, false);
+						}
+						if (module.Override.HasFlag(EnvOverride.TimeWeather)) {
+							module.Day = scene.Environment.Day;
+							module.Time =  scene.Environment.Time;
+							module.Weather = scene.Environment.Weather;
+						}
 					}
 				}
 			}
@@ -601,7 +604,9 @@ public class SceneDataService {
 
 	private void SetupActor(SceneFile.ActorInfo actor) {
 		IActorCreator t = this._ctx!.Scene.Factory.CreateActor();
-		if (this.ValidMCDFPath(actor))
+		if (actor.Chara.ModelType != 0)
+			t = t.WithAppearance(actor.Chara);
+		else if (this.ValidMCDFPath(actor))
 			t = t.WithMcdf(actor.MCDF);
 		else if (actor.MCDF != String.Empty) {
 			t = t.WithAppearance(actor.Chara);
@@ -638,8 +643,9 @@ public class SceneDataService {
 
 			this.SetupActorPosition(actor, a);
 			this._task?.Wait();
-			await this._framework.DelayTicks(45);  //these delay ticks are unfortunately required or things start to go bad
 
+			await this._framework.DelayTicks(45);  //these delay ticks are unfortunately required or things start to go bad
+			
 			
 			this._task = this._ctx?.Posing.ApplyPoseFile(a.Pose!, actor.Pose, PoseMode.All,(PoseTransforms)0xF)!;
 
