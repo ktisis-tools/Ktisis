@@ -207,9 +207,7 @@ public class PosingManager : IPosingManager {
 		return this._framework.RunOnFrameworkThread(() => {
 			var converter = new EntityPoseConverter(pose);
 			var initial = converter.Save();
-			this.IsSolvingIk = true;
-			converter.ResetBones();
-			this.IsSolvingIk = false;
+			converter.ResetBones(this.PoseModule!._calcBoneModelSpaceHook.Original);
 			var final = converter.Save();
 
 			List<IMemento> mementos = [

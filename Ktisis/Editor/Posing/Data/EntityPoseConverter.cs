@@ -12,6 +12,7 @@ using FFXIVClientStructs.Havok.Common.Base.Math.QsTransform;
 using Ktisis.Common.Utility;
 using Ktisis.Data.Files;
 using Ktisis.Editor.Posing.Types;
+using Ktisis.Interface.Components.Transforms;
 using Ktisis.Scene.Entities.Skeleton;
 
 namespace Ktisis.Editor.Posing.Data;
@@ -116,7 +117,7 @@ public class EntityPoseConverter(EntityPose target) {
 			HavokPosing.ParentSkeleton(skeleton, p);
 	}
 	
-	public unsafe void ResetBones() {
+	unsafe internal void ResetBones(PosingModule.CalcBoneModelSpaceDelegate call) {
 		var skeleton = target.GetSkeleton();
 		if (skeleton == null) return;
 
@@ -124,8 +125,8 @@ public class EntityPoseConverter(EntityPose target) {
 		
 		foreach (var bone in bones) {
 			var pose = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0);
-			var initial = pose->AccessBoneModelSpace(bone.BoneIndex, hkaPose.PropagateOrNot.DontPropagate);
-			var targetT = pose->CalculateBoneModelSpace(bone.BoneIndex);
+			var initial = pose->ModelPose.Data + bone.BoneIndex;
+			var targetT = call.Invoke(pose, bone.BoneIndex);
 			HavokPosing.Propagate(skeleton, bone.PartialIndex, bone.BoneIndex, new Transform(*targetT), new Transform(*initial));
 		}
 	}
