@@ -207,13 +207,15 @@ public class PosingManager : IPosingManager {
 		return this._framework.RunOnFrameworkThread(() => {
 			var converter = new EntityPoseConverter(pose);
 			var initial = converter.Save();
+			this.IsSolvingIk = true;
 			converter.ResetBones();
+			this.IsSolvingIk = false;
 			var final = converter.Save();
 
 			List<IMemento> mementos = [
 				new PoseMemento(converter) {
 					Modes = PoseMode.All,
-					Transforms = PoseTransforms.Position | PoseTransforms.Rotation,
+					Transforms = PoseTransforms.Position | PoseTransforms.Rotation | PoseTransforms.Scale,
 					Bones = null,
 					Initial = initial,
 					Final = final

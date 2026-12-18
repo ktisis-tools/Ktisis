@@ -107,7 +107,7 @@ public class PosePropertyList : ObjectPropertyList {
 			else
 				await this._ctx.Posing.ApplyPartialReferencePose(pose, this._partialIndex);
 		}
-		if (ImGui.Button("reset selected bones")) {
+		if (ImGui.Button("Reset selected bones")) {
 			await this._ctx.Posing.ResetSelectedBones(pose);
 		}
 

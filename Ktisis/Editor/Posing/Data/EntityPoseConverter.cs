@@ -5,6 +5,7 @@ using System.Numerics;
 
 using Dalamud.Utility;
 
+using FFXIVClientStructs.Havok.Animation.Rig;
 using FFXIVClientStructs.Havok.Common.Base.Container.Array;
 using FFXIVClientStructs.Havok.Common.Base.Math.QsTransform;
 
@@ -122,16 +123,11 @@ public class EntityPoseConverter(EntityPose target) {
 		var bones = this.GetSelectedBones();
 		
 		foreach (var bone in bones) {
-			skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0)->SyncLocalSpace();
-			var local = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0)->AccessUnsyncedPoseLocalSpace()->Data + bone.BoneIndex;
-			local->Rotation = (skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0)->Skeleton->ReferencePose.Data + bone.BoneIndex)->Rotation;
-			(skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0)->AccessSyncedPoseModelSpace()->Data + bone.BoneIndex)->Rotation = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0)->CalculateBoneModelSpace(bone.BoneIndex)->Rotation;
+			var pose = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0);
+			var initial = pose->AccessBoneModelSpace(bone.BoneIndex, hkaPose.PropagateOrNot.DontPropagate);
+			var targetT = pose->CalculateBoneModelSpace(bone.BoneIndex);
+			HavokPosing.Propagate(skeleton, bone.PartialIndex, bone.BoneIndex, new Transform(*targetT), new Transform(*initial));
 		}
-		return;
-
-		// handle child partials if we're reference posing main
-		for (var p = 1; p < skeleton->PartialSkeletonCount; p++)
-			HavokPosing.ParentSkeleton(skeleton, p);
 	}
 
 	// Filter container
