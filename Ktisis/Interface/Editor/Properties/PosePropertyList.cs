@@ -107,7 +107,7 @@ public class PosePropertyList : ObjectPropertyList {
 			else
 				await this._ctx.Posing.ApplyPartialReferencePose(pose, this._partialIndex);
 		}
-		if (ImGui.Button("Reset selected bones")) {
+		if (ImGui.Button(Ktisis.Locale.Translate("object_edit.pose.bone_reset"))) {
 			await this._ctx.Posing.ResetSelectedBones(pose);
 		}
 

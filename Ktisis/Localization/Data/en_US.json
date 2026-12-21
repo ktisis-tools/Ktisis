@@ -471,6 +471,7 @@
 			"stash.time": "Pose stashed at",
 			"stash.from": "from Actor",
 			"reference": "Reset Pose",
+			"bone_reset": "Reset Selected Bones",
 			"reference_labels": {
 				"all": "Reset All Skeletons",
 				"null": "N/A",
