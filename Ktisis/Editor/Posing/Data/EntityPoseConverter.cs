@@ -5,9 +5,14 @@ using System.Numerics;
 
 using Dalamud.Utility;
 
+using FFXIVClientStructs.Havok.Animation.Rig;
+using FFXIVClientStructs.Havok.Common.Base.Container.Array;
+using FFXIVClientStructs.Havok.Common.Base.Math.QsTransform;
+
 using Ktisis.Common.Utility;
 using Ktisis.Data.Files;
 using Ktisis.Editor.Posing.Types;
+using Ktisis.Interface.Components.Transforms;
 using Ktisis.Scene.Entities.Skeleton;
 
 namespace Ktisis.Editor.Posing.Data;
@@ -110,6 +115,21 @@ public class EntityPoseConverter(EntityPose target) {
 		// handle child partials if we're reference posing main
 		for (var p = 1; p < skeleton->PartialSkeletonCount; p++)
 			HavokPosing.ParentSkeleton(skeleton, p);
+	}
+	
+	unsafe internal void ResetBones(PosingModule.CalcBoneModelSpaceDelegate call) {
+		var skeleton = target.GetSkeleton();
+		if (skeleton == null) return;
+
+		var bones = this.GetSelectedBones();
+		
+		foreach (var bone in bones) {
+			var pose = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0);
+			var initial = new Transform (*(pose->ModelPose.Data + bone.BoneIndex));
+			var targetT = new Transform (*call.Invoke(pose, bone.BoneIndex));
+			var b = target.GetBoneFromMap(bone.PartialIndex, bone.BoneIndex);
+			HavokPosing.Propagate(skeleton, bone.PartialIndex, bone.BoneIndex,  targetT, initial);
+		}
 	}
 
 	// Filter container
