@@ -1622,6 +1622,7 @@
 		"44": "We have our own wiki! Visit docs.ktisis.tools to read up or contribute.",
 		"45": "You can browse Dalamud for these portraits, and many other vanilla icons, using the command: /xldata icon",
 		"46": "Squapes are part of a balanced breakfast.",
-		"47": "Tracking controls in the Camera Editor let you focus the GPose camera on any bone, or even combinations of bones. Try it out!"
+		"47": "Tracking controls in the Camera Editor let you focus the GPose camera on any bone, or even combinations of bones. Try it out!",
+		"48": "Autosaves now include a ktscene file along side the poses of each character, if you crashed try loading the scene first!"
 	}
 }
