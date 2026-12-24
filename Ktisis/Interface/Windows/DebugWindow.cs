@@ -115,6 +115,7 @@ public class DebugWindow : KtisisWindow {
 		DrawTab("IPC Manager", this.DrawManagerTab);
 		DrawTab("Diagnostics", this.DrawDiagnosticsTab);
 		DrawTab("Expressions", this.DrawExpressionsTab);
+		DrawTab("Interface", this.DrawInterfaceTab);
 	}
 	private static void DrawTab(string name, Action handler) {
 		using var tab = ImRaii.TabItem(name);
@@ -303,6 +304,25 @@ public class DebugWindow : KtisisWindow {
 		ImGui.Spacing();
 		
 		DrawTransform();
+	}
+
+	private int HintIndex = 0;
+
+	private void DrawInterfaceTab() {
+		var hintIndex = this.HintIndex;
+		
+		if (ImGui.Button("Show Random Tip"))
+			this._ctx.Scene.Overlay.ShowHint(this._ctx.Config.Editor.HintLocation, null);
+		ImGui.SameLine();
+		if (ImGui.Button($"Show Tip #{hintIndex}"))
+			this._ctx.Scene.Overlay.ShowHint(this._ctx.Config.Editor.HintLocation, hintIndex);
+
+		if (Ktisis.Locale.Data is null) return;
+		var hintCount = Ktisis.Locale.Data.KeysMatchingPrefix("hints");
+		if (ImGui.DragInt("Tip Index", ref hintIndex, 1f, 0, hintCount)) {
+			this.HintIndex = Math.Clamp(hintIndex, 0, hintCount);
+		}
+		ImGui.Text($"Show hint on request (0 to {hintCount})");
 	}
 
 	private void DrawTransform()
