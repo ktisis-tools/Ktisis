@@ -167,7 +167,7 @@ public class SceneWindow : KtisisWindow {
 					ImGui.TextUnformatted("Has folder structure");
 					ImGui.SameLine();
 					ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * .75f);
-					using var combo = ImRaii.Combo("", this.method.ToString());
+					using var combo = ImRaii.Combo("##folders", this.method.ToString());
 					if (combo.Success) {
 						if (ImGui.Selectable("Ignore", this.method == FolderHandling.Ignore)) {
 							this.method = FolderHandling.Ignore;
