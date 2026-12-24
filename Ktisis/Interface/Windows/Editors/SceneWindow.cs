@@ -217,7 +217,7 @@ public class SceneWindow : KtisisWindow {
 						} else {
 							ImGui.Checkbox("Save actors", ref this._includeActors);
 							ImGui.Indent();
-							foreach (var charaInfo in this._ctx.Scene.Recurse().Distinct().Where(entity => entity is CharaEntity)) {
+							foreach (var charaInfo in this._ctx.Scene.Recurse().Distinct().Where(entity => entity is ActorEntity)) {
 								ImGui.TextUnformatted($"{charaInfo.Name}");
 							}
 						}
