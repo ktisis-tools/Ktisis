@@ -182,7 +182,7 @@ public class SceneDataService {
 						var assignedProfile = ((ActorEntity)chara).AssignedProfile;
 						if (assignedProfile != null) cPlus = (Guid)assignedProfile;
 					}
-					if (ipc.IsGlamourerActive && ((ActorEntity)chara).MCDF == null)
+					if (ipc.IsGlamourerActive && ((ActorEntity)chara).MCDF == null && chara.Appearance.ModelId == 0)
 					{
 						var tempState = ipc.GetGlamourerIpc().GetState(((ActorEntity)chara).Actor.ObjectIndex);
 						if (tempState != null)
