@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -357,8 +358,11 @@ public class SceneDataService {
 		bool loadOverlays = true,
 		bool loadObjects = true,
 		bool preserveExistingActors = false,
+		bool preserveExistingObjects = false,
 		FolderHandling folderHandling = FolderHandling.Ignore) {
-		
+
+		Stopwatch s = new Stopwatch();
+		s.Start();
 			this._idMap	= new Dictionary<ushort, ActorEntity>();
 			this._guidMap = new Dictionary<Guid, SceneEntity>();
 			
@@ -377,6 +381,9 @@ public class SceneDataService {
 					this.Scene.GetModule<ActorModule>().Delete(e, true);
 					this.Scene.Remove(e);
 				}
+			}
+			if (loadObjects && !preserveExistingObjects) {
+				this._ctx!.Scene.World.Clean();
 			}
 			if(loadOverlays)
 				foreach (var sceneEntity in this.Scene.Children.Where(entity => entity is OverlayEntity).ToList()) {
@@ -568,6 +575,8 @@ public class SceneDataService {
 					}
 				}
 			}
+			s.Stop();
+			Ktisis.Log.Verbose($"Scene saved in {s.Elapsed}");
 	}
 
 	
@@ -628,8 +637,10 @@ public class SceneDataService {
 			
 			if (actor.PenumbraCollection != Guid.Empty && this._ctx.Plugin.Ipc.IsPenumbraActive)
 				if (this._ctx.Plugin.Ipc.GetPenumbraIpc().GetCollections().ContainsKey(actor.PenumbraCollection)) {
-					this._ctx.Plugin.Ipc.GetPenumbraIpc().SetCollectionForObject(act, actor.PenumbraCollection);
-					this._ctx.Plugin.Ipc.GetPenumbraIpc().Redraw(act.ObjectIndex);
+					await this._framework.RunOnFrameworkThread(() => {
+						this._ctx.Plugin.Ipc.GetPenumbraIpc().SetCollectionForObject(act, actor.PenumbraCollection);
+						this._ctx.Plugin.Ipc.GetPenumbraIpc().Redraw(act.ObjectIndex);
+					});
 				}
 
 			
