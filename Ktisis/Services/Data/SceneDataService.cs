@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -12,6 +13,7 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 
+using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
@@ -181,7 +183,7 @@ public class SceneDataService {
 						var assignedProfile = ((ActorEntity)chara).AssignedProfile;
 						if (assignedProfile != null) cPlus = (Guid)assignedProfile;
 					}
-					if (ipc.IsGlamourerActive && ((ActorEntity)chara).MCDF == null)
+					if (ipc.IsGlamourerActive && ((ActorEntity)chara).MCDF == null && chara.Appearance.ModelId == 0)
 					{
 						var tempState = ipc.GetGlamourerIpc().GetState(((ActorEntity)chara).Actor.ObjectIndex);
 						if (tempState != null)
@@ -356,8 +358,11 @@ public class SceneDataService {
 		bool loadOverlays = true,
 		bool loadObjects = true,
 		bool preserveExistingActors = false,
+		bool preserveExistingObjects = false,
 		FolderHandling folderHandling = FolderHandling.Ignore) {
-		
+
+		Stopwatch s = new Stopwatch();
+		s.Start();
 			this._idMap	= new Dictionary<ushort, ActorEntity>();
 			this._guidMap = new Dictionary<Guid, SceneEntity>();
 			
@@ -376,6 +381,9 @@ public class SceneDataService {
 					this.Scene.GetModule<ActorModule>().Delete(e, true);
 					this.Scene.Remove(e);
 				}
+			}
+			if (loadObjects && !preserveExistingObjects) {
+				this._ctx!.Scene.World.Clean();
 			}
 			if(loadOverlays)
 				foreach (var sceneEntity in this.Scene.Children.Where(entity => entity is OverlayEntity).ToList()) {
@@ -494,18 +502,20 @@ public class SceneDataService {
 			//Env stuff
 			if (loadEnv) {
 				unsafe {
-					var flags = scene.Environment.Override;
+					if (!HousingManager.Instance()->IsInside()) {
+						var flags = scene.Environment.Override;
 
-					var module = this._ctx.Scene.GetModule<EnvModule>();
-					module.Override = (EnvOverride)flags;
+						var module = this._ctx.Scene.GetModule<EnvModule>();
+						module.Override = (EnvOverride)flags;
 
-					if (flags > 0) {
-						Marshal.StructureToPtr<EnvState>(scene.Environment.State, (IntPtr)EnvManagerEx.Instance()+0x058, false);
-					}
-					if (module.Override.HasFlag(EnvOverride.TimeWeather)) {
-						module.Day = scene.Environment.Day;
-						module.Time =  scene.Environment.Time;
-						module.Weather = scene.Environment.Weather;
+						if (flags > 0) {
+							Marshal.StructureToPtr<EnvState>(scene.Environment.State, (IntPtr)EnvManagerEx.Instance()+0x058, false);
+						}
+						if (module.Override.HasFlag(EnvOverride.TimeWeather)) {
+							module.Day = scene.Environment.Day;
+							module.Time =  scene.Environment.Time;
+							module.Weather = scene.Environment.Weather;
+						}
 					}
 				}
 			}
@@ -565,6 +575,8 @@ public class SceneDataService {
 					}
 				}
 			}
+			s.Stop();
+			Ktisis.Log.Verbose($"Scene saved in {s.Elapsed}");
 	}
 
 	
@@ -601,7 +613,9 @@ public class SceneDataService {
 
 	private void SetupActor(SceneFile.ActorInfo actor) {
 		IActorCreator t = this._ctx!.Scene.Factory.CreateActor();
-		if (this.ValidMCDFPath(actor))
+		if (actor.Chara.ModelType != 0)
+			t = t.WithAppearance(actor.Chara);
+		else if (this.ValidMCDFPath(actor))
 			t = t.WithMcdf(actor.MCDF);
 		else if (actor.MCDF != String.Empty) {
 			t = t.WithAppearance(actor.Chara);
@@ -623,8 +637,10 @@ public class SceneDataService {
 			
 			if (actor.PenumbraCollection != Guid.Empty && this._ctx.Plugin.Ipc.IsPenumbraActive)
 				if (this._ctx.Plugin.Ipc.GetPenumbraIpc().GetCollections().ContainsKey(actor.PenumbraCollection)) {
-					this._ctx.Plugin.Ipc.GetPenumbraIpc().SetCollectionForObject(act, actor.PenumbraCollection);
-					this._ctx.Plugin.Ipc.GetPenumbraIpc().Redraw(act.ObjectIndex);
+					await this._framework.RunOnFrameworkThread(() => {
+						this._ctx.Plugin.Ipc.GetPenumbraIpc().SetCollectionForObject(act, actor.PenumbraCollection);
+						this._ctx.Plugin.Ipc.GetPenumbraIpc().Redraw(act.ObjectIndex);
+					});
 				}
 
 			
@@ -638,8 +654,9 @@ public class SceneDataService {
 
 			this.SetupActorPosition(actor, a);
 			this._task?.Wait();
-			await this._framework.DelayTicks(45);  //these delay ticks are unfortunately required or things start to go bad
 
+			await this._framework.DelayTicks(45);  //these delay ticks are unfortunately required or things start to go bad
+			
 			
 			this._task = this._ctx?.Posing.ApplyPoseFile(a.Pose!, actor.Pose, PoseMode.All,(PoseTransforms)0xF)!;
 

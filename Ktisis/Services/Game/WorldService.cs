@@ -79,7 +79,7 @@ public class WorldService : IDisposable {
 		return new WorldObject(&world->Object);
 	}
 
-	private unsafe void Clean() {
+	internal unsafe void Clean() {
 		if (!this._init) return;
 		foreach (var o in this.Objects) 
 			if(o.ObjectType == ObjectType.BgObject)
