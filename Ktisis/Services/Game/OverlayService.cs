@@ -53,10 +53,10 @@ public class OverlayService : IDisposable {
 		return true;
 	}
 
-	private void ShowHint(HintLoc location) {
+	internal void ShowHint(HintLoc location, int? hintKey) {
 		var r = new Random();
 		var icon = r.Next(73001, 73291);
-		var key = Ktisis.Locale.RandomHintKey();
+		var key = hintKey ?? Ktisis.Locale.RandomHintKey();
 		var hint = Ktisis.Locale.Translate($"hints.{key}");
 
 		this._controller?.AddNode(new HintNode((uint)icon, hint, key, 300) {
@@ -70,6 +70,8 @@ public class OverlayService : IDisposable {
 		});
 		this._showedHint = true;
 	}
+
+	private void ShowHint(HintLoc location) => this.ShowHint(location, null);
 
 	public unsafe void ToggleCharaViewTexture(IEditorContext context, ActorEntity actor) {
 		this.DisablePreview();
