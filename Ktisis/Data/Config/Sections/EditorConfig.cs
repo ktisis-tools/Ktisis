@@ -67,10 +67,14 @@ public class EditorConfig {
 
 	public bool FlyoutOpen = false;
 	
+	// Pose Previewer
+	public ViewSize PreviewSize = ViewSize.Medium;
+	
 	// Helpers
 
 	public EntityDisplay GetDisplayForType(EntityType type)
 		=> this.Display.GetValueOrDefault(type, new EntityDisplay());
+
 }
 
 public enum HintLoc {
@@ -78,4 +82,12 @@ public enum HintLoc {
 	TopRight,
 	BottomLeft,
 	BottomRight
+}
+
+public enum ViewSize {
+	XSmall,
+	Small,
+	Medium,
+	Large,
+	XLarge
 }
