@@ -280,7 +280,7 @@ public class ConfigWindow : KtisisWindow {
 		ImGui.SameLine();
 		using (var _combos = ImRaii.Combo("##size", this.Locale.Translate($"config.workspace.previewSize.{this.Config.Editor.PreviewSize.ToString()}")))
 			if (_combos.Success)
-				foreach (var size in Enum.GetValues<Size>())
+				foreach (var size in Enum.GetValues<ViewSize>())
 					if (ImGui.Selectable(this.Locale.Translate($"config.workspace.previewSize.{size.ToString()}"), size == this.Config.Editor.PreviewSize)) {
 						this.Config.Editor.PreviewSize = size;
 						this._context.Current?.Scene.Overlay.UpdateCharaViewSize(size);

@@ -81,7 +81,7 @@ public class OverlayService : IDisposable {
 			this._controller?.AddNode(this._preview);
 		}
 	}
-	public void UpdateCharaViewSize(Size size) {
+	public void UpdateCharaViewSize(ViewSize size) {
 		if (this._preview != null) {
 			this._preview.Scale = this._preview.GetFactor(size);
 		}

@@ -340,13 +340,16 @@ public unsafe class PreviewNode : OverlayNode {
 			}
 		}
 	}
-	internal Vector2 GetFactor(Size size) => size switch {
-		global::Ktisis.Data.Config.Sections.Size.XSmall => new Vector2(.5f, .5f),
-		global::Ktisis.Data.Config.Sections.Size.Small => new Vector2(.75f, .75f),
-		global::Ktisis.Data.Config.Sections.Size.Medium => new Vector2(1f, 1f),
-		global::Ktisis.Data.Config.Sections.Size.Large => new Vector2(1.5f, 1.5f),
-		global::Ktisis.Data.Config.Sections.Size.XLarge => new Vector2(2f, 2f),
+
+	internal Vector2 GetFactor(ViewSize size) => size switch {
+		ViewSize.XSmall => new Vector2(.5f, .5f),
+		ViewSize.Small => new Vector2(.75f, .75f),
+		ViewSize.Medium => new Vector2(1f, 1f),
+		ViewSize.Large => new Vector2(1.5f, 1.5f),
+		ViewSize.XLarge => new Vector2(2f, 2f),
+		_ => new Vector2(1f, 1f)
 	};
+
 	private bool NeedsUpdate() => this._currentAnchor != this._ctx.Config.File.AnchorPoseSelectedBones ||
 		this._currentBones != this._ctx.Config.File.ImportPoseSelectedBones ||
 		this._currentAnchor != this._ctx.Config.File.AnchorPoseSelectedBones ||

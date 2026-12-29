@@ -66,7 +66,7 @@ public class EditorConfig {
 	public bool FlyoutOpen = false;
 	
 	// Pose Previewer
-	public Size PreviewSize = Size.Medium;
+	public ViewSize PreviewSize = ViewSize.Medium;
 	
 	// Helpers
 
@@ -82,7 +82,7 @@ public enum HintLoc {
 	BottomRight
 }
 
-public enum Size {
+public enum ViewSize {
 	XSmall,
 	Small,
 	Medium,
