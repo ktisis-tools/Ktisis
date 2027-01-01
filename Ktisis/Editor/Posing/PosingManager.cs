@@ -201,42 +201,24 @@ public class PosingManager : IPosingManager {
 			});
 		});
 	}
-	public unsafe Task ResetSelectedBones(EntityPose pose,
+	public Task ResetSelectedBones(EntityPose pose,
 		PoseTransforms transforms = PoseTransforms.Rotation
-		) {
+	) {
 		return this._framework.RunOnFrameworkThread(() => {
 			var converter = new EntityPoseConverter(pose);
 			var initial = converter.Save();
-			converter.ResetBones(this.PoseModule!._calcBoneModelSpaceHook.Original);
+			var selected = converter.GetSelectedBones(false).ToList();
+			converter.ResetBones(this.PoseModule!._calcBoneModelSpaceHook.Original, selected);
 			var final = converter.Save();
 
-			List<IMemento> mementos = [
-				new PoseMemento(converter) {
-					Modes = PoseMode.All,
-					Transforms = PoseTransforms.Position | PoseTransforms.Rotation | PoseTransforms.Scale,
-					Bones = null,
-					Initial = initial,
-					Final = final
-				}
-			];
+			this._context.Actions.History.Add(new PoseMemento(converter) {
+				Modes = PoseMode.All,
+				Transforms = transforms,
+				Bones = selected,
+				Initial = initial,
+				Final = final
+			});
 		});
-	}
-
-	
-	private IEnumerable<PartialBoneInfo> GetBoneSelectionFrom(IEnumerable<SkeletonNode> nodes, bool all = true) {
-		foreach (var node in nodes) {
-			switch (node) {
-				case BoneNode bone:
-					yield return bone.Info;
-					continue;
-				case SkeletonGroup group:
-					foreach (var bone in this.GetBoneSelectionFrom(all ? group.GetAllBones() : group.GetIndividualBones()))
-						yield return bone;
-					continue;
-				default:
-					continue;
-			}
-		}
 	}
 
 	public Task ApplyPartialReferencePose(EntityPose pose, int partialIndex) {

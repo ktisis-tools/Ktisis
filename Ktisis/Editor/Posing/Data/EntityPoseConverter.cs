@@ -117,18 +117,15 @@ public class EntityPoseConverter(EntityPose target) {
 			HavokPosing.ParentSkeleton(skeleton, p);
 	}
 	
-	unsafe internal void ResetBones(PosingModule.CalcBoneModelSpaceDelegate call) {
+	unsafe internal void ResetBones(PosingModule.CalcBoneModelSpaceDelegate call, List<PartialBoneInfo> bones) {
 		var skeleton = target.GetSkeleton();
 		if (skeleton == null) return;
 
-		var bones = this.GetSelectedBones();
-		
 		foreach (var bone in bones) {
 			var pose = skeleton->PartialSkeletons[bone.PartialIndex].GetHavokPose(0);
-			var initial = new Transform (*(pose->ModelPose.Data + bone.BoneIndex));
-			var targetT = new Transform (*call.Invoke(pose, bone.BoneIndex));
-			var b = target.GetBoneFromMap(bone.PartialIndex, bone.BoneIndex);
-			HavokPosing.Propagate(skeleton, bone.PartialIndex, bone.BoneIndex,  targetT, initial);
+			var initialT = new Transform(*(pose->ModelPose.Data + bone.BoneIndex));
+			var targetT = new Transform(*call.Invoke(pose, bone.BoneIndex));
+			HavokPosing.Propagate(skeleton, bone.PartialIndex, bone.BoneIndex, targetT, initialT);
 		}
 	}
 
