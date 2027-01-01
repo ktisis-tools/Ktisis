@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 
 using Dalamud.Game.ClientState.Objects.Types;
@@ -8,6 +9,7 @@ using Dalamud.Plugin.Services;
 
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using FFXIVClientStructs.Havok.Animation.Rig;
 
 using Ktisis.Actions.Types;
 using Ktisis.Common.Extensions;
@@ -194,6 +196,25 @@ public class PosingManager : IPosingManager {
 				Modes = PoseMode.All,
 				Transforms = PoseTransforms.Position | PoseTransforms.Rotation,
 				Bones = null,
+				Initial = initial,
+				Final = final
+			});
+		});
+	}
+	public Task ResetSelectedBones(EntityPose pose,
+		PoseTransforms transforms = PoseTransforms.Rotation
+	) {
+		return this._framework.RunOnFrameworkThread(() => {
+			var converter = new EntityPoseConverter(pose);
+			var initial = converter.Save();
+			var selected = converter.GetSelectedBones(false).ToList();
+			converter.ResetBones(this.PoseModule!._calcBoneModelSpaceHook.Original, selected);
+			var final = converter.Save();
+
+			this._context.Actions.History.Add(new PoseMemento(converter) {
+				Modes = PoseMode.All,
+				Transforms = transforms,
+				Bones = selected,
 				Initial = initial,
 				Final = final
 			});
